@@ -1,3 +1,5 @@
-import { ENGINE_VERSION } from '@pixi-slot/engine';
+import { EventBus } from '@pixi-slot/engine';
 
-document.title = `Pixi Slot Machine (engine ${ENGINE_VERSION})`;
+const bus = new EventBus<{ boot: string }>();
+bus.on('boot', (msg) => (document.title = msg));
+bus.emit('boot', 'Pixi Slot Machine');
