@@ -4,3 +4,4 @@ node_modules
 package-lock.json
 packages/slot-game/public/assets
 .playwright-mcp
+reports
