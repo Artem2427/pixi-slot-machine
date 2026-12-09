@@ -5,3 +5,5 @@ export * from './PayTable';
 export * from './WinStrategies';
 export * from './WinEvaluator';
 export * from './createEvaluator';
+export * from './money';
+export * from './GameSession';

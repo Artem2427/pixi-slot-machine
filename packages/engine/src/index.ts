@@ -8,3 +8,4 @@ export * from './layout';
 export * from './audio';
 export * from './platform';
 export * from './render';
+export * from './Engine';

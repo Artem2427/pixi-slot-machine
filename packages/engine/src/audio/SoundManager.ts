@@ -45,6 +45,10 @@ export class SoundManager implements ISoundManager, IDisposable {
     unlockTarget.addEventListener('keydown', this.unlock);
   }
 
+  public get audioContext(): BaseAudioContext {
+    return this.context;
+  }
+
   public get muted(): boolean {
     return this.isMuted;
   }

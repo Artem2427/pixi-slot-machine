@@ -15,6 +15,9 @@ export interface SoundHandle {
 /** Audio abstraction the game depends on (DIP) — a silent implementation is used in tests. */
 export interface ISoundManager {
   readonly muted: boolean;
+  /** Context used to build buffers (null when audio is unavailable). */
+  readonly audioContext: BaseAudioContext | null;
+  register(id: string, buffer: AudioBuffer, channel?: SoundChannel): void;
   play(id: string, options?: PlayOptions): SoundHandle;
   stopAll(): void;
   setMuted(muted: boolean): void;
@@ -29,6 +32,8 @@ const NOOP_HANDLE: SoundHandle = { stop: () => undefined };
 /** Null Object implementation — used in tests and when Web Audio is unavailable. */
 export class SilentSoundManager implements ISoundManager {
   public muted = false;
+  public readonly audioContext = null;
+  public register(): void {}
   public play(): SoundHandle {
     return NOOP_HANDLE;
   }

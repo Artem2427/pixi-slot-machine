@@ -75,9 +75,10 @@ export class StateMachine<TId extends string> implements IDisposable {
     } finally {
       this.transitioning = false;
     }
+    // Listeners first, so observers see states in order even if `enter` transitions onward.
+    for (const listener of [...this.listeners]) listener(to, from?.id ?? null);
     // `enter` runs outside the guard so a state may immediately transition onward.
     next.enter(from?.id ?? null);
-    for (const listener of [...this.listeners]) listener(to, from?.id ?? null);
   }
 
   public onChange(listener: StateChangeListener<TId>): () => void {

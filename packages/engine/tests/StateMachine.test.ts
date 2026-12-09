@@ -66,6 +66,18 @@ describe('StateMachine', () => {
     expect(seen).toEqual(['->A', 'A>B']);
   });
 
+  it('reports states in order when enter() transitions onward', () => {
+    const fsm: StateMachine<Id> = new StateMachine<Id>({ A: ['B'], B: ['C'], C: [] });
+    fsm.register(new Recorder('A'));
+    fsm.register({ id: 'B', enter: () => fsm.transition('C'), exit: () => undefined });
+    fsm.register(new Recorder('C'));
+    const seen: string[] = [];
+    fsm.onChange((to) => seen.push(to));
+    fsm.transition('A');
+    fsm.transition('B');
+    expect(seen).toEqual(['A', 'B', 'C']);
+  });
+
   it('dispose exits the current state', () => {
     const fsm = make();
     fsm.transition('A');
