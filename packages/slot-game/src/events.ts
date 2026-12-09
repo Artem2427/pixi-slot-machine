@@ -36,6 +36,8 @@ export interface GameEvents {
   };
   'fullscreen:changed': { readonly active: boolean };
   'error:shown': { readonly message: string };
+  /** Symbol artwork exported from the atlas as data URLs, for the DOM paytable. */
+  'ui:symbolIcons': { readonly icons: Readonly<Record<string, string>> };
   'debug:stats': { readonly fps: number; readonly drawCalls: number; readonly pooled: string };
 
   // ui → game (intents)

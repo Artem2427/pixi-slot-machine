@@ -1,18 +1,27 @@
 import { createSlotGame } from './bootstrap';
+import { mountUi } from './ui/mountUi';
 
 async function main(): Promise<void> {
-  const container = document.getElementById('game');
-  if (!container) throw new Error('#game container missing');
-  const game = await createSlotGame(container);
+  const gameEl = document.getElementById('game');
+  const uiEl = document.getElementById('ui');
+  if (!gameEl || !uiEl) throw new Error('#game / #ui containers missing');
 
-  // Temporary input until the Vue HUD lands: Space = spin, tap = spin/skip.
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') game.bus.emit('intent:spin', undefined);
-  });
-  game.engine.app.canvas.addEventListener('pointerdown', () => game.bus.emit('intent:spin', undefined));
+  const game = await createSlotGame(gameEl);
+  // Vue overlay and Pixi game share nothing but the typed EventBus.
+  const ui = mountUi(uiEl, game.bus);
+
+  // Tapping the reels fast-forwards win presentations (Pointer Events).
+  game.engine.app.canvas.addEventListener('pointerdown', () => game.bus.emit('intent:skip', undefined));
   game.start();
 
-  if (import.meta.env.DEV) Object.assign(window, { __game: game });
+  if (import.meta.env.DEV) {
+    Object.assign(window, { __game: game });
+    // Vite HMR: dispose everything so hot reloads don't stack canvases, listeners or AudioContexts.
+    import.meta.hot?.dispose(() => {
+      ui.dispose();
+      game.dispose();
+    });
+  }
 }
 
 void main();

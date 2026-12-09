@@ -1,0 +1,38 @@
+:root {
+  --gold: #ffc94d;
+  --gold-2: #ff9f1a;
+  --ink: #0b0820;
+  --panel: rgba(20, 12, 52, 0.82);
+  --panel-border: rgba(255, 201, 77, 0.35);
+  --text: #f4efff;
+  --muted: #a99bd6;
+  --accent: #9b5cff;
+  --danger: #ff4d6d;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#ui button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+#ui button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+#ui :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

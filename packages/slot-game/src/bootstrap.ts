@@ -1,5 +1,7 @@
+import { Sprite } from 'pixi.js';
 import {
   bakeAtlas,
+  type BakedAtlas,
   CommandDispatcher,
   DisposableBag,
   Engine,
@@ -148,6 +150,7 @@ export async function createSlotGame(container: HTMLElement): Promise<SlotGame> 
             settings: controller.settings,
             fullscreenSupported: engine.fullscreen.isSupported,
           });
+          void exportSymbolIcons(engine, atlas).then((icons) => bus.emit('ui:symbolIcons', { icons }));
         },
       }),
     )
@@ -193,4 +196,18 @@ export async function createSlotGame(container: HTMLElement): Promise<SlotGame> 
       locator.dispose();
     },
   };
+}
+
+/**
+ * Renders atlas frames to PNG data URLs for the DOM paytable — the UI gets plain strings over the
+ * bus and never sees a Pixi object.
+ */
+async function exportSymbolIcons(engine: Engine, atlas: BakedAtlas): Promise<Record<string, string>> {
+  const icons: Record<string, string> = {};
+  for (const id of SYMBOL_IDS) {
+    const sprite = new Sprite(atlas.get(`symbol/${id}`));
+    icons[id] = await engine.renderer.extract.base64({ target: sprite, format: 'png' });
+    sprite.destroy();
+  }
+  return icons;
 }
