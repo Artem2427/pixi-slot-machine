@@ -1,3 +1,4 @@
+import type { DebugOutcome } from './game/debugOutcomes';
 import type { WinTier } from './game/types';
 
 export type GameStateId = 'Loading' | 'Idle' | 'Spinning' | 'Stopping' | 'ShowWin' | 'BigWin';
@@ -38,7 +39,13 @@ export interface GameEvents {
   'error:shown': { readonly message: string };
   /** Symbol artwork exported from the atlas as data URLs, for the DOM paytable. */
   'ui:symbolIcons': { readonly icons: Readonly<Record<string, string>> };
-  'debug:stats': { readonly fps: number; readonly drawCalls: number; readonly pooled: string };
+  'debug:enabled': undefined;
+  'debug:stats': {
+    readonly fps: number;
+    readonly drawCalls: number;
+    readonly pool: { readonly free: number; readonly used: number; readonly created: number };
+    readonly spine: 'loading' | 'ready' | 'unavailable';
+  };
 
   // ui → game (intents)
   'intent:spin': undefined;
@@ -46,4 +53,8 @@ export interface GameEvents {
   'intent:setBet': { readonly bet: number };
   'intent:setSettings': Partial<GameSettings>;
   'intent:toggleFullscreen': undefined;
+  /** Dev/QA only: force the next spin's outcome. */
+  'intent:debugForce': { readonly outcome: DebugOutcome };
+  /** Dev/QA only: dispose and rebuild the whole game (leak check). */
+  'intent:debugRestart': undefined;
 }

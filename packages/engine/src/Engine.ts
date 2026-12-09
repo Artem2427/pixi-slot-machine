@@ -19,6 +19,12 @@ export interface EngineOptions {
   /** Namespace for persisted data. */
   readonly storageKey: string;
   readonly background?: number;
+  /**
+   * Work that must finish before the renderer is created — e.g. importing modules that register
+   * Pixi render-pipe extensions (Spine). Pixi wires pipes at `init`, so later registrations are
+   * ignored by an existing renderer.
+   */
+  readonly beforeInit?: Promise<unknown>;
 }
 
 /**
@@ -69,6 +75,7 @@ export class Engine implements IDisposable {
 
   public static async create(options: EngineOptions): Promise<Engine> {
     const device = detectDevice();
+    await options.beforeInit;
     const app = new Application();
     await app.init({
       preference: 'webgl',
@@ -106,6 +113,7 @@ export class Engine implements IDisposable {
     this.visibility.dispose();
     this.fullscreen.dispose();
     if (this.sound instanceof SoundManager) this.sound.dispose();
+    void this.assets.dispose();
     this.app.destroy({ removeView: true }, { children: true, texture: true, textureSource: true });
   }
 }

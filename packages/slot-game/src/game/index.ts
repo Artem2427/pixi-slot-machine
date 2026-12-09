@@ -7,3 +7,4 @@ export * from './WinEvaluator';
 export * from './createEvaluator';
 export * from './money';
 export * from './GameSession';
+export * from './debugOutcomes';

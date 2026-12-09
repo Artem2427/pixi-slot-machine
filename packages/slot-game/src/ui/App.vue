@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useGameStore } from './store';
+import DebugPanel from './components/DebugPanel.vue';
 import Hud from './components/Hud.vue';
 import LoadingScreen from './components/LoadingScreen.vue';
 import Paytable from './components/Paytable.vue';
@@ -40,6 +41,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       <Paytable v-if="modal === 'paytable'" @close="modal = 'none'" />
     </Transition>
   </template>
+  <DebugPanel v-if="store.debugEnabled && store.ready" />
   <Toast :message="store.toast" />
 </template>
 

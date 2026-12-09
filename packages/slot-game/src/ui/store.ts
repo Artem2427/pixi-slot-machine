@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import type { EventBus } from '@pixi-slot/engine';
 import type { GameEvents, GameSettings, GameStateId } from '../events';
 import { formatMoney } from '../game/money';
+import type { DebugOutcome } from '../game/debugOutcomes';
 import type { WinTier } from '../game/types';
 
 /**
@@ -29,6 +30,7 @@ export const useGameStore = defineStore('game', () => {
   const toast = ref<string | null>(null);
   const icons = ref<Readonly<Record<string, string>>>({});
   const stats = ref<GameEvents['debug:stats'] | null>(null);
+  const debugEnabled = ref(false);
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   const money = (v: number): string => formatMoney(v, currency.value);
@@ -61,6 +63,7 @@ export const useGameStore = defineStore('game', () => {
       b.on('error:shown', (e) => showToast(e.message)),
       b.on('ui:symbolIcons', (e) => (icons.value = e.icons)),
       b.on('debug:stats', (e) => (stats.value = e)),
+      b.on('debug:enabled', () => (debugEnabled.value = true)),
     ];
     return () => {
       offs.forEach((off) => off());
@@ -84,6 +87,8 @@ export const useGameStore = defineStore('game', () => {
   };
   const updateSettings = (patch: Partial<GameSettings>): void => bus?.emit('intent:setSettings', patch);
   const toggleFullscreen = (): void => bus?.emit('intent:toggleFullscreen', undefined);
+  const debugForce = (outcome: DebugOutcome): void => bus?.emit('intent:debugForce', { outcome });
+  const debugRestart = (): void => bus?.emit('intent:debugRestart', undefined);
 
   return {
     ready,
@@ -102,6 +107,7 @@ export const useGameStore = defineStore('game', () => {
     toast,
     icons,
     stats,
+    debugEnabled,
     isSpinning,
     betIndex,
     money,
@@ -112,6 +118,8 @@ export const useGameStore = defineStore('game', () => {
     stepBet,
     updateSettings,
     toggleFullscreen,
+    debugForce,
+    debugRestart,
   };
 });
 

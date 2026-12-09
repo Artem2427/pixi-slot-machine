@@ -26,6 +26,7 @@ export class ReelSetView extends Container implements IUpdatable, IDisposable {
     factory: SymbolFactory,
     randomSymbol: () => SymbolId,
     initial: SymbolMatrix,
+    motionBlur = true,
   ) {
     super();
     this.reelWidth = reelCount * CELL_WIDTH;
@@ -34,7 +35,7 @@ export class ReelSetView extends Container implements IUpdatable, IDisposable {
     this.addChild(this.drawFrame());
     const reelLayer = new Container();
     for (let i = 0; i < reelCount; i++) {
-      const reel = new ReelView(i, rows, factory, randomSymbol, initial[i] ?? []);
+      const reel = new ReelView(i, rows, factory, randomSymbol, initial[i] ?? [], motionBlur);
       reel.x = i * CELL_WIDTH;
       this.reels.push(reel);
       reelLayer.addChild(reel);

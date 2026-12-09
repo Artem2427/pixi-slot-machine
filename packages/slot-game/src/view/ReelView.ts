@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { gsap } from 'gsap';
-import type { IUpdatable } from '@pixi-slot/engine';
+import { MotionBlurFilter, type IUpdatable } from '@pixi-slot/engine';
 import type { SymbolId } from '../game/types';
 import { CELL_HEIGHT, CELL_WIDTH } from './metrics';
 import type { SymbolFactory } from './SymbolFactory';
@@ -19,6 +19,8 @@ export class ReelView extends Container implements IUpdatable {
   private readonly scroller: ReelScroller;
   private readonly strip = new Container();
   private tweens: gsap.core.Animation[] = [];
+  private readonly blur: MotionBlurFilter | null;
+  private lastDistance = 0;
 
   public constructor(
     public readonly index: number,
@@ -26,8 +28,10 @@ export class ReelView extends Container implements IUpdatable {
     private readonly factory: SymbolFactory,
     randomSymbol: () => SymbolId,
     initial: readonly SymbolId[],
+    motionBlur = true,
   ) {
     super();
+    this.blur = motionBlur ? new MotionBlurFilter() : null;
     this.addChild(this.strip);
     this.scroller = new ReelScroller(rows, randomSymbol, (id) => this.shift(id));
     for (const id of [randomSymbol(), ...initial]) this.slots.push(this.add(id));
@@ -45,6 +49,22 @@ export class ReelView extends Container implements IUpdatable {
     if (this.speed > 0 && !this.scroller.isLanding) {
       this.scroller.setDistance(this.scroller.distance + (this.speed * dtMs) / 1000);
       this.layoutSlots();
+    }
+    this.updateBlur(dtMs);
+  }
+
+  /** Blur length ≈ half the on-screen travel this frame; filter detached when nearly still. */
+  private updateBlur(dtMs: number): void {
+    const travelled = Math.max(0, this.scroller.distance - this.lastDistance) * CELL_HEIGHT;
+    this.lastDistance = this.scroller.distance;
+    if (!this.blur || dtMs <= 0) return;
+    const strength = Math.min(travelled * 0.5 * (16.7 / dtMs), 36);
+    const attached = (this.strip.filters?.length ?? 0) > 0; // v8 returns undefined when unset
+    if (strength > 3) {
+      this.blur.strength = strength;
+      if (!attached) this.strip.filters = [this.blur];
+    } else if (attached) {
+      this.strip.filters = [];
     }
   }
 
@@ -98,6 +118,8 @@ export class ReelView extends Container implements IUpdatable {
 
   public override destroy(): void {
     this.killTweens();
+    this.strip.filters = [];
+    this.blur?.destroy();
     this.slots.forEach((s) => this.factory.release(s));
     this.slots.length = 0;
     super.destroy({ children: true });

@@ -11,6 +11,14 @@ const TITLES: Record<WinTier, string> = {
   epic: 'EPIC WIN',
 };
 
+/** Optional animated character in the celebration (implemented with Spine; DIP keeps it swappable). */
+export interface IBigWinCharacter {
+  readonly view: Container;
+  play(tier: WinTier): void;
+  stop(): void;
+  destroy(): void;
+}
+
 export interface BigWinPlayOptions {
   readonly tier: WinTier;
   readonly amount: number;
@@ -33,6 +41,7 @@ export class BigWinView extends Container implements IResizable {
   private timeline: gsap.core.Timeline | null = null;
   private finish: (() => void) | null = null;
   private size = { width: 1920, height: 1080 };
+  private character: IBigWinCharacter | null = null;
 
   public constructor(coinTexture: Texture) {
     super();
@@ -78,6 +87,13 @@ export class BigWinView extends Container implements IResizable {
     this.addChild(this.backdrop, this.coins, this.spineLayer, this.title, this.amount);
   }
 
+  /** Attaches a character once its (lazy-loaded) assets are ready. */
+  public setCharacter(character: IBigWinCharacter): void {
+    this.character?.destroy();
+    this.character = character;
+    this.spineLayer.addChild(character.view);
+  }
+
   public resize(viewport: Viewport): void {
     this.size = { width: viewport.width, height: viewport.height };
     this.backdrop.clear().rect(0, 0, viewport.width, viewport.height).fill({ color: 0x05020f, alpha: 0.78 });
@@ -86,7 +102,8 @@ export class BigWinView extends Container implements IResizable {
     this.amount.scale.set(scale);
     this.title.position.set(viewport.width / 2, viewport.height * 0.42);
     this.amount.position.set(viewport.width / 2, viewport.height * 0.42 + 150 * scale);
-    this.spineLayer.position.set(viewport.width / 2, viewport.height * 0.62);
+    this.spineLayer.position.set(viewport.width / 2, viewport.height * 0.86);
+    this.spineLayer.scale.set(Math.min(1, viewport.height / 1000));
   }
 
   /** Plays the sequence; resolves when finished or skipped. */
@@ -94,6 +111,7 @@ export class BigWinView extends Container implements IResizable {
     this.stop();
     this.visible = true;
     this.title.text = TITLES[opts.tier];
+    this.character?.play(opts.tier);
     const counter = { value: 0 };
     const duration = opts.tier === 'epic' ? 6 : opts.tier === 'mega' ? 4.5 : 3.2;
 
@@ -149,6 +167,8 @@ export class BigWinView extends Container implements IResizable {
 
   public dispose(): void {
     this.stop();
+    this.character?.destroy();
+    this.character = null;
     this.coinPool.dispose();
     this.destroy({ children: true });
   }
@@ -163,6 +183,7 @@ export class BigWinView extends Container implements IResizable {
     this.timeline = null;
     this.finish = null;
     [...this.coins.children].forEach((c) => this.coinPool.release(c as Sprite));
+    this.character?.stop();
     this.visible = false;
   }
 
