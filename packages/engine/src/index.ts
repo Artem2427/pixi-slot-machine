@@ -7,3 +7,4 @@ export * from './assets';
 export * from './layout';
 export * from './audio';
 export * from './platform';
+export * from './render';
