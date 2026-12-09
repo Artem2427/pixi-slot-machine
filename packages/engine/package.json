@@ -1,0 +1,19 @@
+{
+  "name": "@pixi-slot/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable game core library: events, state machine, pooling, DI, assets, layout, audio, platform APIs, render utilities.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "pixi.js": "^8.16.0"
+  },
+  "devDependencies": {
+    "pixi.js": "^8.23.0"
+  }
+}
